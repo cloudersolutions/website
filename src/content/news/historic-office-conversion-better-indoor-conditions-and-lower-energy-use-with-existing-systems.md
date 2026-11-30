@@ -47,6 +47,10 @@ The initial six-month project yielded great results, fundamentally improving bot
 - Dozens of daily automation alarms reduced to a few that need action. The maintenance team now spends its time where it matters.
 - Simpler operations: savings came both from lower energy use and from a simpler technology setup with fewer overlapping services.
 
+> ***For the first time, I can see what’s really going on in the building in detail. As an asset manager, that lets me manage the operating costs as actively as the leasing and the investments. Clouder’s active performance management has led to better conditions for our tenants and a clear improvement in energy consumption”*** 
+>
+> –Hannu Tammia, Asset Manager
+
 ### **Long-term value from building performance**
 
 In just six months, Clouder and Areim turned layered technological challenges into transparent, data-led building operations. The corrections are estimated to generate significant NOI savings annually, creating a value uplift for the owner.
