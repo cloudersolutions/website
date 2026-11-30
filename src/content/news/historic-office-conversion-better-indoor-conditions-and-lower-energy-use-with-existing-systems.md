@@ -49,7 +49,7 @@ The initial six-month project yielded great results, fundamentally improving bot
 
 > ***For the first time, I can see what’s really going on in the building in detail. As an asset manager, that lets me manage the operating costs as actively as the leasing and the investments. Clouder’s active performance management has led to better conditions for our tenants and a clear improvement in energy consumption”*** 
 >
-> –Hannu Tammia, Asset Manager
+> Hannu Tammia, Asset Manager
 
 ### **Long-term value from building performance**
 
