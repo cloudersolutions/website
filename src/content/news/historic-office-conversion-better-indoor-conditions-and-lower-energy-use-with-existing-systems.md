@@ -15,7 +15,7 @@ coverAlt: Kravattitehdas
 draft: true
 callout:
   company: Areim
-  value: 50k+
+  value: 75k+
   label: NOI reduction
   quote: "For the first time, I can see what’s really going on in the building in detail. As an asset manager, that lets me manage the operating costs as actively as the leasing and the investments. Clouder’s active performance management has led to better conditions for our tenants and a clear improvement in energy consumption.\t"
   name: Hannu Tammia
@@ -54,3 +54,5 @@ The initial six-month project yielded great results, fundamentally improving bot
 In just six months, Clouder and Areim turned layered technological challenges into transparent, data-led building operations. The corrections are estimated to generate significant NOI savings annually, creating a value uplift for the owner.
 
 Above all, the property reflects Areim’s core philosophy: a sustainable, high-performing building that gives its tenants a comfortable everyday experience.
+
+![](images/elimaenkatu-9-15-ravintola-crop-jpg-576x576-q85-alias-default-hero-mobile-crop-subsampling-2-target-50-50-upscale.jpg)
