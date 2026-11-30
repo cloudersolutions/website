@@ -12,7 +12,7 @@ category: case-study
 showAuthorDetails: false
 cover: images/kravattitehdas-nyt-1.jpg
 coverAlt: Kravattitehdas
-draft: true
+draft: false
 callout:
   company: Areim
   value: 75k+
