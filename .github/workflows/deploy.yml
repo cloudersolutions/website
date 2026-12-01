@@ -8,6 +8,13 @@ on:
     branches:
       - main
 
+# Every run force-pushes the production branch, so two runs must never overlap:
+# an older run finishing last would roll production back to its commit.
+# Runs are queued, not cancelled, so a started promotion always completes.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   verify:
     name: Verify and deploy
