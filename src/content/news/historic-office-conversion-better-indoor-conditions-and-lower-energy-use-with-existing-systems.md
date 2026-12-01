@@ -19,7 +19,11 @@ callout:
   name: Hannu Tammia
   title: Asset Manager, Areim AB
 ---
+Kravattitehdas is a unique former textile factory located in the trendy district of Vallila, Helsinki. In 2020, Areim successfully converted the property into a modern office space, meeting contemporary workplace requirements while respecting the building's valuable history.
+
 For Areim, tenant experience comes first. They see building performance as part of that experience, and they invest to give the companies in their properties the best possible place to work.
+
+![](images/kravattitehdas-nyt-1.jpg)
 
 ### **The Challenge: Navigating layered technology in a historic building**
 
