@@ -2,9 +2,9 @@
 title: Better indoor conditions and lower energy use with existing systems
 description: >-
   Kravattitehdas is a unique former textile factory located in the trendy
-  district of Vallila, Helsinki. In 2020, Areim successfully converted the
-  property into a modern office space, meeting contemporary workplace
-  requirements while respecting the building's valuable history.
+  district of Vallila, Helsinki. In 2020, Areim converted the property into a
+  modern office space, meeting contemporary workplace requirements while
+  respecting the building's valuable history.
 date: 2026-11-30
 category: case-study
 showAuthorDetails: false
