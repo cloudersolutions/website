@@ -25,13 +25,13 @@ For Areim, tenant experience comes first. They see building performance as part 
 
 ![](images/kravattitehdas-nyt-1.jpg)
 
-### **The Challenge: Navigating layered technology in a historic building**
+## The Challenge: Navigating layered technology in a historic building
 
 Converting historical buildings often introduces layered technology, making it difficult to achieve full visibility into the building’s overall performance. Areim had proactively invested in energy renovations, automation renewals, and smart sensors. However, complex building systems can sometimes work against each other. 
 
 Despite the renewed automation, the property was experiencing an unexplained increase in heating consumption, and there were inconsistencies with the indoor conditions. Multiple experts had attempted to fine-tune the property, but Areim wanted a definitive, root-cause solution to guarantee their tenants’ comfort. To achieve this, they partnered with Clouder.
 
-### The Solution: Data-driven performance management
+## The Solution: Data-driven performance management
 
 Clouder’s data platform was installed to collect and analyze data directly from the property’s automation network and Clouder started working on performance management with the asset and property managers. 
 
@@ -42,7 +42,7 @@ Within weeks, Clouder was able to see the full picture and identify the root cau
 
 The corrections to the performance issues were ranked by their effect on net operating income (NOI). All were made by reprogramming the existing automation, with no capital spending and no disruption to tenants.
 
-### **The Results: Enhanced conditions and significant OPEX savings**
+## The Results: Enhanced conditions and significant OPEX savings
 
 The initial six-month project yielded great results, fundamentally improving both the building's performance and the tenant experience.
 
@@ -55,7 +55,7 @@ The initial six-month project yielded great results, fundamentally improving bot
 >
 > Hannu Tammia, Asset Manager
 
-### **Long-term value from building performance**
+## Long-term value from building performance
 
 In just six months, Clouder and Areim turned layered technological challenges into transparent, data-led building operations. The corrections are estimated to generate significant NOI savings annually, creating a value uplift for the owner.
 
