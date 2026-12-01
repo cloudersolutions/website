@@ -13,8 +13,8 @@ coverAlt: Kravattitehdas
 draft: false
 callout:
   company: Areim
-  value: 75k+
-  label: NOI improvement
+  value: 1M EUR
+  label: Value uplift
   quote: "For the first time, I can see what’s really going on in the building in detail. As an asset manager, that lets me manage the operating costs as actively as the leasing and the investments. Clouder’s active performance management has led to better conditions for our tenants and a clear improvement in energy consumption.\t"
   name: Hannu Tammia
   title: Asset Manager, Areim AB
