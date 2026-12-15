@@ -1,0 +1,558 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix clouder: <https://cloudersolutions.com/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix s223: <http://data.ashrae.org/standard223#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://cloudersolutions.com/ontology> a owl:Ontology ;
+    rdfs:label "Clouder extensions to Brick"@en ;
+    owl:imports <https://brickschema.org/schema/1.5/Brick> .
+
+# Classes Brick 1.5.0 lacks. Each one sits under a Brick, REC or 223P class, or under one of ours
+# that does, so a reader that knows only those still sees what kind of thing it is.
+
+clouder:Heat_Recovery_Efficiency_Sensor a owl:Class ;
+    rdfs:label "Heat Recovery Efficiency Sensor"@en ;
+    rdfs:subClassOf brick:Sensor ;
+    skos:definition "The temperature efficiency of a heat recovery device, in percent, usually calculated from the temperatures on its two sides."@en .
+
+clouder:District_Heating_Connection a owl:Class ;
+    rdfs:label "District Heating Connection"@en ;
+    rdfs:subClassOf brick:Equipment ;
+    skos:definition "The point where a building takes heat from a district heating network: the supply it draws and the return it gives back, for every substation heat exchanger."@en .
+
+clouder:District_Cooling_Connection a owl:Class ;
+    rdfs:label "District Cooling Connection"@en ;
+    rdfs:subClassOf brick:Equipment ;
+    skos:definition "The point where a building takes cold from a district cooling network: the supply it draws and the return it gives back, for every substation heat exchanger."@en .
+
+clouder:Electric_Generator a owl:Class ;
+    rdfs:label "Electric Generator"@en ;
+    rdfs:subClassOf brick:Electrical_Equipment ;
+    skos:definition "Equipment that converts non-electric energy, such as a diesel engine's, into electric energy and feeds it to the building's network, as 223P's Generator. Brick has its status and alarm points (Emergency_Generator_Status, Emergency_Generator_Alarm) but no class for the equipment."@en .
+
+clouder:Uninterruptible_Power_Supply a owl:Class ;
+    rdfs:label "Uninterruptible Power Supply"@en ;
+    rdfs:subClassOf brick:Energy_Storage ;
+    skos:definition "Equipment that feeds its outlet from the supply at its inlet and, while that supply is out, from its own store of energy (batteries or a flywheel), so the circuits behind it see no break."@en .
+
+clouder:Electric_Utility_Connection a owl:Class ;
+    rdfs:label "Electric Utility Connection"@en ;
+    rdfs:subClassOf brick:Electrical_Equipment ;
+    skos:definition "The point where a building takes its electricity from the distribution network, at the voltage of its connection, such as 20 kV into its own transformers or 400 V straight to its main board."@en .
+
+# 223P's media name each voltage and frequency, but none is 20 kV at 50 Hz, the medium voltage of a
+# Finnish distribution network. This one is shaped as 223P's own, which are classes and their own
+# instances.
+clouder:AC-20000VLL-3Ph-50Hz a owl:Class ,
+        clouder:AC-20000VLL-3Ph-50Hz ;
+    rdfs:label "AC-20000VLL-3Ph-50Hz"@en ;
+    rdfs:subClassOf s223:Electricity-AC ;
+    s223:hasFrequency s223:Frequency-50Hz ;
+    s223:hasNumberOfElectricalPhases s223:NumberOfElectricalPhases-ThreePhase ;
+    skos:definition "Three-phase alternating current at 20 kV line to line and 50 Hz."@en .
+
+clouder:Water_Utility_Connection a owl:Class ;
+    rdfs:label "Water Utility Connection"@en ;
+    rdfs:subClassOf brick:Equipment ;
+    skos:definition "The point where a building takes domestic cold water from the municipal water network."@en .
+
+clouder:Local_Exhaust a owl:Class ;
+    rdfs:label "Local Exhaust"@en ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    skos:definition "An extract point at a work place, such as a hood, an arm or a take-off, that draws the air of the room it stands in into an exhaust duct."@en .
+
+clouder:Dehumidifier a owl:Class ;
+    rdfs:label "Dehumidifier"@en ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    skos:definition "Equipment that takes moisture out of the air passing through it, such as a desiccant dryer with a regeneration air stream of its own."@en .
+
+clouder:Hysteresis_Parameter a owl:Class ;
+    rdfs:label "Hysteresis Parameter"@en ;
+    rdfs:subClassOf brick:Parameter ;
+    skos:definition "The difference between the value that switches an on and off control on and the value that switches it off."@en .
+
+clouder:Control_Loop a owl:Class ;
+    rdfs:label "Control Loop"@en ;
+    rdfs:subClassOf s223:Function ;
+    skos:definition "An instance of a control loop: it measures one quantity, compares it with a setpoint and drives outputs to hold it."@en .
+
+clouder:PID_Control_Loop a owl:Class ;
+    rdfs:label "PID Control Loop"@en ;
+    rdfs:subClassOf clouder:Control_Loop ;
+    skos:definition "A control loop whose output modulates with the proportional, integral and derivative terms of its error."@en .
+
+clouder:On_Off_Control_Loop a owl:Class ;
+    rdfs:label "On Off Control Loop"@en ;
+    rdfs:subClassOf clouder:Control_Loop ;
+    skos:definition "A control loop that switches its output on at a threshold and off again past the threshold's hysteresis."@en .
+
+clouder:Curve_Control_Loop a owl:Class ;
+    rdfs:label "Curve Control Loop"@en ;
+    rdfs:subClassOf clouder:Control_Loop ;
+    skos:definition "A control loop whose setpoint follows a curve of another quantity, such as an outdoor compensation."@en .
+
+clouder:loopOf a owl:ObjectProperty ;
+    rdfs:label "loopOf"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    skos:definition "The unit or plant whose process the loop controls, such as an air handling unit for its supply air temperature loop. It says nothing about which device runs the loop (s223:executes) (docs/decisions.yaml#control-loop-owner)."@en .
+
+# The points a control loop refers to, one property per member of a loop template. 223P relates a
+# Function to its inputs and outputs but not to the role each one plays in the loop.
+
+clouder:hasSetpoint a owl:ObjectProperty ;
+    rdfs:label "hasSetpoint"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Setpoint ;
+    skos:definition "A setpoint the loop holds; a loop may switch between several."@en .
+
+clouder:hasAdjust a owl:ObjectProperty ;
+    rdfs:label "hasAdjust"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Adjust_Sensor ;
+    skos:definition "A user-provided adjustment the loop adds to its setpoint."@en .
+
+clouder:hasAdjustRange a owl:ObjectProperty ;
+    rdfs:label "hasAdjustRange"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Parameter ;
+    skos:definition "How far a person may move the loop's setpoint by the adjustment."@en .
+
+clouder:hasEffectiveSetpoint a owl:ObjectProperty ;
+    rdfs:label "hasEffectiveSetpoint"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Setpoint ;
+    skos:definition "The setpoint the loop holds after adjustments, limits and any cascade."@en .
+
+clouder:hasEffectiveOutput a owl:ObjectProperty ;
+    rdfs:label "hasEffectiveOutput"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Point ;
+    skos:definition "A reading of what the loop's output does, for a loop that runs inside the device that executes it and writes no point, such as the output frequency of a drive whose own PID holds a duct pressure."@en .
+
+clouder:hasMax a owl:ObjectProperty ;
+    rdfs:label "hasMax"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Max_Limit ;
+    skos:definition "The upper limit of the loop's effective setpoint."@en .
+
+clouder:hasMin a owl:ObjectProperty ;
+    rdfs:label "hasMin"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Min_Limit ;
+    skos:definition "The lower limit of the loop's effective setpoint."@en .
+
+clouder:hasProportionalBand a owl:ObjectProperty ;
+    rdfs:label "hasProportionalBand"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Proportional_Band_Parameter ;
+    skos:definition "The proportional band of a PID loop."@en .
+
+clouder:hasIntegralTime a owl:ObjectProperty ;
+    rdfs:label "hasIntegralTime"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Integral_Time_Parameter ;
+    skos:definition "The integral time of a PID loop."@en .
+
+clouder:hasDerivativeTime a owl:ObjectProperty ;
+    rdfs:label "hasDerivativeTime"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Derivative_Time_Parameter ;
+    skos:definition "The derivative time of a PID loop."@en .
+
+clouder:hasCascadeGain a owl:ObjectProperty ;
+    rdfs:label "hasCascadeGain"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Proportional_Gain_Parameter ;
+    skos:definition "The gain by which an outer loop's error moves this loop's setpoint."@en .
+
+clouder:hasDeadband a owl:ObjectProperty ;
+    rdfs:label "hasDeadband"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Deadband_Setpoint ;
+    skos:definition "The band around a PID loop's setpoint in which its output does not act."@en .
+
+clouder:hasHysteresis a owl:ObjectProperty ;
+    rdfs:label "hasHysteresis"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range clouder:Hysteresis_Parameter ;
+    skos:definition "The gap between the values that switch an on and off loop on and off."@en .
+
+clouder:hasEnable a owl:ObjectProperty ;
+    rdfs:label "hasEnable"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Enable_Status ;
+    skos:definition "Whether the loop is allowed to run."@en .
+
+clouder:hasMode a owl:ObjectProperty ;
+    rdfs:label "hasMode"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Mode_Status ;
+    skos:definition "A state the loop is in, such as a season or a heating or cooling mode."@en .
+
+clouder:hasModeCommand a owl:ObjectProperty ;
+    rdfs:label "hasModeCommand"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Mode_Command ;
+    skos:definition "A command that sets the state the loop is in, such as a room's operating mode."@en .
+
+clouder:hasCurveInput a owl:ObjectProperty ;
+    rdfs:label "hasCurveInput"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Parameter ;
+    skos:definition "An input breakpoint of the loop's setpoint curve."@en .
+
+clouder:hasCurveOutput a owl:ObjectProperty ;
+    rdfs:label "hasCurveOutput"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range brick:Setpoint ;
+    skos:definition "An output breakpoint of the loop's setpoint curve."@en .
+
+clouder:cascadesTo a owl:ObjectProperty ;
+    rdfs:label "cascadesTo"@en ;
+    rdfs:domain clouder:Control_Loop ;
+    rdfs:range clouder:Control_Loop ;
+    skos:definition "The inner loop whose setpoint is this loop's output, in cascade control."@en .
+
+# Not owl:sameAs: a reasoner would merge the copy with its original, and each would be hosted by
+# both stations.
+clouder:copyOf a owl:ObjectProperty ;
+    rdfs:label "copyOf"@en ;
+    rdfs:domain brick:Point ;
+    rdfs:range brick:Point ;
+    skos:definition "The point this one reads its value from, such as a global another automation station holds. The copy is hosted by its own station and is a point of no equipment; the original's equipment is one step along this property."@en .
+
+# A doubt travels with the graph as a node of its own, and the link it doubts keeps its predicate
+# (docs/decisions.yaml#notes-in-graph).
+clouder:Note a owl:Class ;
+    rdfs:label "Note"@en ;
+    skos:definition "What a source shows that the model cannot say, or says with doubt. A note states no fact about the building; its text is its rdfs:comment."@en .
+
+clouder:about a owl:ObjectProperty ;
+    rdfs:label "about"@en ;
+    rdfs:domain clouder:Note ;
+    skos:definition "A thing or point of the building the note is about."@en .
+
+clouder:noteKind a owl:ObjectProperty ;
+    rdfs:label "noteKind"@en ;
+    rdfs:domain clouder:Note ;
+    rdfs:range clouder:Note_Kind ;
+    skos:definition "What kind of doubt or gap the note records."@en .
+
+clouder:Note_Kind a owl:Class ;
+    rdfs:label "Note Kind"@en ;
+    skos:definition "One of the kinds of note a building's edit log holds."@en .
+
+clouder:Unexpressible a clouder:Note_Kind ;
+    rdfs:label "Unexpressible"@en ;
+    skos:definition "The source shows something the model has no term or template for."@en .
+
+clouder:UncertainOwner a clouder:Note_Kind ;
+    rdfs:label "Uncertain Owner"@en ;
+    skos:definition "A link the model states is inferred, not read: the owner of a point, the place of a device, or the original of a copy."@en .
+
+clouder:NoClass a clouder:Note_Kind ;
+    rdfs:label "No Class"@en ;
+    skos:definition "A point keeps a general class because no narrower class fits what it is."@en .
+
+clouder:UnsettledFlow a clouder:Note_Kind ;
+    rdfs:label "Unsettled Flow"@en ;
+    skos:definition "The order or the direction of a flow between devices is not settled by the sources."@en .
+
+clouder:Conflict a clouder:Note_Kind ;
+    rdfs:label "Conflict"@en ;
+    skos:definition "Two sources disagree, and the model follows one of them."@en .
+
+# 223P reads a device inside a box, and a space inside a space, from s223:contains; Brick writes the
+# same fact as hasPart, which Brick infers from the isPartOf the building writes. Not an
+# owl:equivalentProperty: a SHACL engine does not run OWL axioms, and Brick's hasPart also covers a
+# system and its equipment, which 223P writes as hasMember.
+# 223P places a room in its floor and building only between PhysicalSpaces, and a REC space is not
+# one. A REC zone is a REC architecture too, but 223P's counterpart is a Zone, so zones stay out;
+# the export types a zone that encloses a domain space itself, as the rooms a duct serves.
+clouder:PhysicalSpaceFromRecShape a sh:NodeShape ;
+    sh:targetClass <https://w3id.org/rec#Architecture> ;
+    sh:rule [ a sh:SPARQLRule ;
+            sh:order 0 ;
+            rdfs:comment "Type a REC room, level, building, part or site as an s223:PhysicalSpace, and REC's outdoors as an s223:OutdoorPhysicalSpace." ;
+            sh:construct """
+CONSTRUCT { $this a ?physical . }
+WHERE {
+  $this a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <https://w3id.org/rec#Architecture> .
+  FILTER NOT EXISTS { $this a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <https://w3id.org/rec#Zone> . }
+  BIND(
+    IF(
+      EXISTS { $this a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <https://w3id.org/rec#OutdoorSpace> . },
+      <http://data.ashrae.org/standard223#OutdoorPhysicalSpace>,
+      <http://data.ashrae.org/standard223#PhysicalSpace>
+    ) AS ?physical
+  )
+}
+""" ] .
+
+clouder:ContainsFromHasPartShape a sh:NodeShape ;
+    sh:targetSubjectsOf brick:hasPart ;
+    sh:rule [ a sh:SPARQLRule ;
+            sh:order 1 ;
+            rdfs:comment "Infer s223:contains from brick:hasPart between two pieces of equipment or two physical spaces." ;
+            sh:construct """
+CONSTRUCT { $this <http://data.ashrae.org/standard223#contains> ?part . }
+WHERE {
+  $this <https://brickschema.org/schema/Brick#hasPart> ?part .
+  {
+    $this a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://data.ashrae.org/standard223#Equipment> .
+    ?part a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://data.ashrae.org/standard223#Equipment> .
+  } UNION {
+    $this a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://data.ashrae.org/standard223#PhysicalSpace> .
+    ?part a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://data.ashrae.org/standard223#PhysicalSpace> .
+  }
+}
+""" ] .
+
+# Design values Brick 1.5.0 has no entity property for, written as Brick writes its own: a node with
+# brick:value and brick:hasUnit.
+
+clouder:designAirFlow a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Design air flow"@en ;
+    skos:definition "The volume flow of air the equipment is designed for, as its equipment schedule gives it."@en .
+
+clouder:designWaterFlow a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Design water flow"@en ;
+    skos:definition "The volume flow of water or brine the equipment is designed for, as its equipment schedule gives it."@en .
+
+clouder:designHeatingPower a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Design heating power"@en ;
+    skos:definition "The heating power the equipment is designed to deliver at the design outdoor temperature, as its heating schedule gives it."@en .
+
+clouder:designSupplyTemperature a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Design supply temperature"@en ;
+    skos:definition "The water temperature the equipment is designed to supply at the design outdoor temperature."@en .
+
+clouder:designReturnTemperature a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Design return temperature"@en ;
+    skos:definition "The water temperature the equipment is designed to receive back at the design outdoor temperature."@en .
+
+# Facts a document states and the modelled structure does not show (decision 0054). Each takes a value
+# from a closed enumeration: the value is a class under s223:EnumerationKind, as 223P writes its own,
+# held by brick:value on the property's node, as Brick writes an entity property.
+
+clouder:airflowControl a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Airflow control"@en ;
+    skos:definition "How an air handling unit sets its airflow, as its operating sequence states it."@en .
+
+clouder:EnumerationKind-AirflowControl a owl:Class ;
+    rdfs:label "Airflow control"@en ;
+    rdfs:subClassOf s223:EnumerationKind .
+
+clouder:AirflowControl-Constant a owl:Class ;
+    rdfs:label "Constant airflow"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-AirflowControl .
+
+clouder:AirflowControl-Steps a owl:Class ;
+    rdfs:label "Airflow in fixed steps"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-AirflowControl .
+
+clouder:AirflowControl-DuctPressure a owl:Class ;
+    rdfs:label "Duct pressure control"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-AirflowControl .
+
+clouder:AirflowControl-Airflow a owl:Class ;
+    rdfs:label "Measured airflow control"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-AirflowControl .
+
+clouder:AirflowControl-Demand a owl:Class ;
+    rdfs:label "Demand controlled airflow"@en ;
+    skos:definition "Airflow set by the served spaces' carbon dioxide, occupancy or temperature."@en ;
+    rdfs:subClassOf clouder:EnumerationKind-AirflowControl .
+
+clouder:startControl a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Start control"@en ;
+    skos:definition "What starts and stops an air handling unit, as its operating sequence states it."@en .
+
+clouder:EnumerationKind-StartControl a owl:Class ;
+    rdfs:label "Start control"@en ;
+    rdfs:subClassOf s223:EnumerationKind .
+
+clouder:StartControl-Schedule a owl:Class ;
+    rdfs:label "Schedule"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-StartControl .
+
+clouder:StartControl-RoomTemperature a owl:Class ;
+    rdfs:label "Room temperature"@en ;
+    skos:definition "The unit starts and stops at a temperature limit of the space it serves."@en ;
+    rdfs:subClassOf clouder:EnumerationKind-StartControl .
+
+clouder:StartControl-ScheduleAndRoomTemperature a owl:Class ;
+    rdfs:label "Schedule and room temperature"@en ;
+    skos:definition "The unit starts at a temperature limit of the space it serves, only while its schedule allows it to run."@en ;
+    rdfs:subClassOf clouder:EnumerationKind-StartControl .
+
+clouder:supplySetpointCompensation a owl:ObjectProperty,
+        brick:EntityProperty ;
+    rdfs:label "Supply setpoint compensation"@en ;
+    skos:definition "What moves an air handling unit's supply air temperature setpoint, as its operating sequence states it."@en .
+
+clouder:EnumerationKind-SetpointCompensation a owl:Class ;
+    rdfs:label "Setpoint compensation"@en ;
+    rdfs:subClassOf s223:EnumerationKind .
+
+clouder:SetpointCompensation-Constant a owl:Class ;
+    rdfs:label "Constant setpoint"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-SetpointCompensation .
+
+clouder:SetpointCompensation-Extract a owl:Class ;
+    rdfs:label "Extract air compensated"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-SetpointCompensation .
+
+clouder:SetpointCompensation-Outdoor a owl:Class ;
+    rdfs:label "Outdoor air compensated"@en ;
+    rdfs:subClassOf clouder:EnumerationKind-SetpointCompensation .
+
+clouder:Air_Curtain a owl:Class ;
+    rdfs:label "Air Curtain"@en ;
+    rdfs:subClassOf brick:Unit_Heater ;
+    skos:definition "A fan heater over a door that blows a stream of warm air down across the opening, so the door's draught does not reach the room."@en .
+
+clouder:Heating_Cable a owl:Class ;
+    rdfs:label "Heating Cable"@en ;
+    rdfs:subClassOf brick:Equipment ;
+    skos:definition "An electric heating cable that keeps a surface or a pipe from freezing, such as snow melting on a ramp, a roof drain heating or a pipe trace heating."@en .
+
+clouder:Automation_System a owl:Class ;
+    rdfs:label "Automation System"@en ;
+    rdfs:subClassOf brick:Automation_Collection ;
+    skos:definition "An automation system installed in a building, such as a Fidelix or a Niagara installation or a bus of meters read over Modbus: its stations, gateways and the devices that expose their own points, as its parts (decision automation-systems)."@en .
+
+clouder:Sprinkler_Valve_Station a owl:Class ;
+    rdfs:label "Sprinkler Valve Station"@en ;
+    rdfs:subClassOf brick:Fire_Safety_Equipment ;
+    skos:definition "The valve of one sprinkler section, wet, dry or pre-action, with the switches that report its flow alarm, its low pressure and the state of its shut-off valves."@en .
+
+clouder:Process_Equipment a owl:Class ;
+    rdfs:label "Process Equipment"@en ;
+    rdfs:subClassOf brick:Equipment ;
+    skos:definition "Equipment that serves the work done in the building rather than its services, such as a freeze dryer or a nitrogen chamber in a conservation lab, watched by the building's supervision system."@en .
+
+# What the global graph, graphs/global.ttl, says about each building
+# (docs/decisions.yaml#graph-per-building).
+
+clouder:template a owl:DatatypeProperty ;
+    rdfs:label "template"@en ;
+    skos:definition "The template the edit log built the instance from, with its variant after a colon, such as coil:cooling (src/ontology/templates.yml)."@en .
+
+clouder:templatePort a owl:DatatypeProperty ;
+    rdfs:label "templatePort"@en ;
+    rdfs:domain s223:ConnectionPoint ;
+    skos:definition "The port of its owner's template that the connection point is, such as out or supply_in. The connection point's rdfs:label is the code its drawing gives it, when it gives one (docs/decisions.yaml#port-codes)."@en .
+
+clouder:templateSlot a owl:DatatypeProperty ;
+    rdfs:label "templateSlot"@en ;
+    rdfs:domain brick:Point ;
+    skos:definition "The slot of its owner's template that holds the point, such as supply_leaving_temperature."@en .
+
+clouder:slotOf a owl:ObjectProperty ;
+    rdfs:label "slotOf"@en ;
+    rdfs:domain brick:Point ;
+    skos:definition "The instance, a device or a control loop, whose template slot named by clouder:templateSlot holds the point."@en .
+
+clouder:modellingStatus a owl:DatatypeProperty ;
+    rdfs:label "modellingStatus"@en ;
+    rdfs:domain brick:Point ;
+    skos:definition "How the model holds a point of the point list: placed (in a slot, a loop or as a copy), unslotted (only added to its owner), left_out (with a reason) or missing (without one)."@en .
+
+clouder:leftOutReason a owl:DatatypeProperty ;
+    rdfs:label "leftOutReason"@en ;
+    rdfs:domain brick:Point ;
+    skos:definition "Why the model leaves out a point of the point list, as the building's page list gives it (decision 0012)."@en .
+
+clouder:automationVendor a owl:DatatypeProperty ;
+    rdfs:label "automationVendor"@en ;
+    rdfs:domain clouder:Automation_System ;
+    skos:definition "The maker of an automation system, as the building's documents give it, such as Fidelix."@en .
+
+clouder:clouderBuilding a owl:DatatypeProperty ;
+    rdfs:label "clouderBuilding"@en ;
+    skos:definition "The building's id in the Clouder backend, as the dashboard's URLs carry it."@en .
+
+clouder:propertyFolder a owl:DatatypeProperty ;
+    rdfs:label "propertyFolder"@en ;
+    skos:definition "The building's folder under properties/ in the shared document library, where its deliverable is published."@en .
+
+# The configuration properties of the Clouder backend's generated graph
+# (docs/decisions.yaml#shared-clouder-vocabulary).
+
+clouder:dataPointConfigRevisionId a owl:DatatypeProperty ;
+    rdfs:label "dataPointConfigRevisionId"@en ;
+    rdfs:range xsd:integer ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "On the building node: the revision of the data point configuration that the backend built its generated graph from."@en .
+
+clouder:hasTag a owl:DatatypeProperty ;
+    rdfs:label "hasTag"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "A free-form tag of a data point or a field device in the backend, as its text, such as area:A100."@en .
+
+clouder:category a owl:DatatypeProperty ;
+    rdfs:label "category"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "The device category of a data point in the backend configuration, as find_datapoints reports it."@en .
+
+clouder:deviceType a owl:DatatypeProperty ;
+    rdfs:label "deviceType"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "The device type of a data point in the backend configuration, as find_datapoints reports it."@en .
+
+clouder:identifier a owl:DatatypeProperty ;
+    rdfs:label "identifier"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "The identifier field of a data point in the backend configuration."@en .
+
+clouder:condition a owl:DatatypeProperty ;
+    rdfs:label "condition"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "The condition field of a data point in the backend configuration."@en .
+
+clouder:isMeterReading a owl:DatatypeProperty ;
+    rdfs:label "isMeterReading"@en ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "True when the backend configuration marks a data point as a meter reading."@en .
+
+clouder:hasUnit a owl:DatatypeProperty ;
+    rdfs:label "hasUnit"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "The unit of a data point, as the backend names it."@en .
+
+clouder:meterType a owl:DatatypeProperty ;
+    rdfs:label "meterType"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "A meter type of the backend metering settings, such as heating_purchase, whose meter the meter is."@en .
+
+clouder:submeterOfMeterType a owl:DatatypeProperty ;
+    rdfs:label "submeterOfMeterType"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "A meter type of the backend metering settings under whose meter the meter is a sub-meter."@en .
+
+clouder:performanceMeterType a owl:DatatypeProperty ;
+    rdfs:label "performanceMeterType"@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
+    skos:definition "A meter type for which the backend metering settings use the meter as a performance meter."@en .
