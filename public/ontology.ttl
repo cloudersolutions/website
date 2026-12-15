@@ -1,6 +1,7 @@
 @prefix brick: <https://brickschema.org/schema/Brick#> .
 @prefix clouder: <https://cloudersolutions.com/ontology#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix ref: <https://brickschema.org/schema/Brick/ref#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix s223: <http://data.ashrae.org/standard223#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -69,6 +70,11 @@ clouder:Dehumidifier a owl:Class ;
     rdfs:label "Dehumidifier"@en ;
     rdfs:subClassOf brick:HVAC_Equipment ;
     skos:definition "Equipment that takes moisture out of the air passing through it, such as a desiccant dryer with a regeneration air stream of its own."@en .
+
+clouder:AutomationReference a owl:Class ;
+    rdfs:label "Automation Reference"@en ;
+    rdfs:subClassOf ref:ExternalReference ;
+    skos:definition "A reference to the object an automation system holds for this point, in any protocol: its name in that system, as rdfs:label, and the description and unit it is configured with. One node can also be the ref:TimeseriesReference of the stream Clouder stores from it."@en .
 
 clouder:Hysteresis_Parameter a owl:Class ;
     rdfs:label "Hysteresis Parameter"@en ;
@@ -468,12 +474,17 @@ clouder:slotOf a owl:ObjectProperty ;
 clouder:modellingStatus a owl:DatatypeProperty ;
     rdfs:label "modellingStatus"@en ;
     rdfs:domain brick:Point ;
-    skos:definition "How the model holds a point of the point list: placed (in a slot, a loop or as a copy), unslotted (only added to its owner), left_out (with a reason) or missing (without one)."@en .
+    skos:definition "How the model holds a point: placed (in a slot, a loop or as a copy) or unslotted (only added to its owner). A point list row the model does not hold is a reference no point joins, left out if it has a clouder:leftOutReason and missing if not."@en .
 
 clouder:leftOutReason a owl:DatatypeProperty ;
     rdfs:label "leftOutReason"@en ;
-    rdfs:domain brick:Point ;
-    skos:definition "Why the model leaves out a point of the point list, as the building's page list gives it (decision 0012)."@en .
+    rdfs:domain ref:ExternalReference ;
+    skos:definition "Why the model leaves out a row of the point list, on the row's reference, as the building's page list gives it (decision 0012)."@en .
+
+clouder:unit a owl:DatatypeProperty ;
+    rdfs:label "unit"@en ;
+    rdfs:domain ref:ExternalReference ;
+    skos:definition "The unit Clouder stores a point's values in, as its data point's unit gives it: a value of Clouder's unit list, mostly a BACnet unit as bacpypes3 writes it, such as degrees-celsius, and a few of Clouder's own, such as boolean. Not the symbol Clouder shows, which two units can share. The backend's generated graph writes it on the ref:TimeseriesReference of each point whose unit is in that list."@en .
 
 clouder:automationVendor a owl:DatatypeProperty ;
     rdfs:label "automationVendor"@en ;
@@ -537,7 +548,9 @@ clouder:hasUnit a owl:DatatypeProperty ;
     rdfs:label "hasUnit"@en ;
     rdfs:range xsd:string ;
     rdfs:isDefinedBy <https://github.com/cloudersolutions/clouder-backend> ;
-    skos:definition "The unit of a data point, as the backend names it."@en .
+    owl:deprecated true ;
+    brick:isReplacedBy clouder:unit ;
+    skos:definition "The unit of a data point, as the backend named it on the point. The backend writes clouder:unit on the point's ref:TimeseriesReference instead."@en .
 
 clouder:meterType a owl:DatatypeProperty ;
     rdfs:label "meterType"@en ;
