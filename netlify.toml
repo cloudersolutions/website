@@ -10,6 +10,19 @@ for = "//general-terms-and-conditions/"
 [headers.values]
 X-Robots-Tag = "noindex, nofollow"
 
+# The clouder: vocabulary, served at its namespace IRI. The source is graphs/ontology/clouder.ttl
+# of cloudersolutions/clouder-building-data-enricher, copied here by hand.
+[[headers]]
+for = "/ontology*"
+[headers.values]
+Content-Type = "text/turtle; charset=utf-8"
+Access-Control-Allow-Origin = "*"
+
+[[redirects]]
+from = "/ontology"
+to = "/ontology.ttl"
+status = 200
+
 [[redirects]]
 from = "https://fi.cloudersolutions.com/*"
 to = "https://cloudersolutions.com/:splat"
