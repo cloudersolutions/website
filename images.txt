@@ -24,7 +24,6 @@ src/assets/aerial.jpg
 src/assets/hq.jpg
 src/assets/emma.jpg
 src/assets/tomi.jpg
-src/assets/matias.jpg
 src/assets/emma-jussi-labra.jpg
 src/assets/poster.jpg
 src/assets/ec-6-2.png
