@@ -76,6 +76,35 @@ clouder:AutomationReference a owl:Class ;
     rdfs:subClassOf ref:ExternalReference ;
     skos:definition "A reference to the object an automation system holds for this point, in any protocol: its name in that system, as rdfs:label, and the description and unit it is configured with. One node can also be the ref:TimeseriesReference of the stream Clouder stores from it."@en .
 
+# Where a BAS object is wired is how the contractor built it, so the channel is on the reference,
+# and the installed and connected state stays in the building's I/O list
+# (docs/decisions.yaml#io-channels).
+clouder:IOModule a owl:Class ;
+    rdfs:label "I/O Module"@en ;
+    rdfs:subClassOf brick:Equipment ;
+    skos:definition "A board of physical inputs and outputs, such as a Distech ECY I/O module or a Fidelix DI 16, that a controller reads and writes over its bus. It runs no program of its own."@en .
+
+clouder:onBusOf a owl:ObjectProperty ;
+    rdfs:label "onBusOf"@en ;
+    rdfs:domain brick:Equipment ;
+    skos:definition "The controller or gateway on whose bus this device is, for a device with no program of its own, such as an I/O module or a bus converter. A device with a program is supervised (brick:controls) instead. Followed upward with brick:controls, it gives the chain from a module to its automation station."@en .
+
+clouder:busAddress a owl:DatatypeProperty ;
+    rdfs:label "busAddress"@en ;
+    rdfs:domain brick:Equipment ;
+    skos:definition "A device's address on the bus clouder:onBusOf gives, as the source writes it, such as MIO6 or 3.010."@en .
+
+clouder:ioModule a owl:ObjectProperty ;
+    rdfs:label "ioModule"@en ;
+    rdfs:domain ref:ExternalReference ;
+    rdfs:range clouder:IOModule ;
+    skos:definition "The I/O module the automation system's object is wired to. A reference with no point is a spare or unmodelled channel."@en .
+
+clouder:ioChannel a owl:DatatypeProperty ;
+    rdfs:label "ioChannel"@en ;
+    rdfs:domain ref:ExternalReference ;
+    skos:definition "The channel of clouder:ioModule the object is wired to, in the module's own numbering, such as UI1 or DO33."@en .
+
 clouder:Hysteresis_Parameter a owl:Class ;
     rdfs:label "Hysteresis Parameter"@en ;
     rdfs:subClassOf brick:Parameter ;
