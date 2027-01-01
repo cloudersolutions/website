@@ -17,7 +17,7 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.12",
     "change-case": "^5.4.4",
